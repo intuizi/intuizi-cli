@@ -868,6 +868,11 @@ intuizi audiences estimate create \
 intuizi audiences estimate create --file examples/audience-two-datasets.json --wait
 ```
 
+For an organization billed in credits, an estimate costs 0.1 credits: the
+first estimate of every 10 is charged 1 credit, which pays for the next 9 too.
+An estimate that shares the run of an identical recent one costs nothing, and
+one that fails or is blocked gives its place back.
+
 An estimate is metered on the bytes it scans, which count toward the monthly
 data-scan limit (as the `estimate` operation in `usage`), and an estimate that
 a worker runs counts toward the organization's build budget.
