@@ -246,6 +246,11 @@ exit non-zero with the reason. A wait that times out or gives up leaves the
 estimate running and names the 'intuizi audiences estimate show <id> --wait'
 that resumes it.
 
+For an organization billed in credits, an estimate costs 0.1 credits: the
+first estimate of every 10 is charged 1 credit, which pays for the next 9 too.
+An estimate that shares the run of an identical recent one costs nothing, and
+one that fails or is blocked gives its place back.
+
 recipe_hash is computed from the operator and datasets only, not the name.
 An audience created from the same body carries the same recipe_hash
 ('intuizi audiences show <id> --json'), which proves it is the audience that
