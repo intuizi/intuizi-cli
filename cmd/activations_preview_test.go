@@ -12,7 +12,7 @@ import (
 const activationPreviewEnvelope = `{"status":"success","code":200,"message":"Resource fetched successfully.","data":[{
  "audience":{"id":88,"name":"Coffee Buyers NYC","status":{"id":104,"name":"Completed"},
   "is_activation_allowed":true,
-  "eligibility":{"allowed":true,"reasons":[],"metrics":{"unique_eids":5100,"unique_scids":null,"eid_scid_ratio":null,"is_affinity":false}}},
+  "eligibility":{"allowed":true,"reasons":[],"metrics":{"unique_eids":5100,"unique_accounts":null,"eid_account_ratio":null,"is_affinity":false}}},
  "dataset_type":"POI","analysis_type":"frequency",
  "recency":[{"dataset_type":"POI","start_date":"06/01/2026","end_date":"07/31/2026"}],
  "source_count":5100,"histogram_total":5000,"filtered_count":2000,

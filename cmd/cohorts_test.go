@@ -230,6 +230,38 @@ func TestCohortsCreateRejectsUnknownEnumerations(t *testing.T) {
 	}
 }
 
+// One identifier type is accepted but not listed in the help: only an
+// organization with additional permissions for the dataset's own consumer
+// identifier sends it, and its Account Manager provides the value. It must
+// still pass the offline check and reach the request body as passed.
+func TestCohortsCreateAcceptsTheConsumerIdentifierType(t *testing.T) {
+	const value = "scid"
+	srv, got := stub(t, `{"status":"success","code":201,"data":[{"id":77,"name":"Q3 customers","status":{"id":2,"name":"Initiating"}}]}`)
+
+	cmd := cohortsCreateCommand()
+	if usage := cmd.Flags().Lookup("identifier-type").Usage; strings.Contains(usage, value) {
+		t.Errorf("the flag help should not list the value:\n%s", usage)
+	}
+
+	_, _, err := run(t, cmd, srv,
+		"--name", "Q3 customers",
+		"--file-uri", "s3://example-bucket/cohorts/q3.csv",
+		"--file-format", "csv",
+		"--identifier-type", value,
+		"--identifier-column", "consumer_id")
+	if err != nil {
+		t.Fatalf("execute: %v", err)
+	}
+
+	var body map[string]any
+	if err := json.Unmarshal([]byte(got.bodies[0]), &body); err != nil {
+		t.Fatal(err)
+	}
+	if body["identifier_type"] != value {
+		t.Errorf("identifier_type = %v, want the value as passed", body["identifier_type"])
+	}
+}
+
 func TestCohortsCreateRejectsNonPositiveIDFlags(t *testing.T) {
 	srv, got := stub(t, `{}`)
 

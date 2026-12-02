@@ -370,7 +370,7 @@ var createdFastEstimate = reply{body: `{"status":"success","code":201,"message":
 
 // createdFastTransactionsEstimate is the 201 of a fast answer for one
 // AffinityTransactions dataset by categories. It carries uniques (devices) and,
-// in totals, scids (persons), brands, categories and the first and last
+// in totals, purchasing accounts, brands, categories and the first and last
 // transaction. The sketches hold no amounts, so transactions, amount,
 // online_transactions and the four ratios are null, not 0.
 var createdFastTransactionsEstimate = reply{body: `{"status":"success","code":201,"message":"Resource created successfully.","data":[
@@ -381,9 +381,9 @@ var createdFastTransactionsEstimate = reply{body: `{"status":"success","code":20
    "number_of_days":null,"method":"sketch","exact":false,"as_of":"2026-10-29T06:00:00Z",
    "providers":["BID001"],
    "canonical_hash":"sha256:5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8",
-   "totals":{"uniques":91234,"scids":40122,"transactions":null,"amount":null,"brands":3,"categories":1,
-    "online_transactions":null,"avg_amount_per_scid":null,"avg_transaction_value":null,
-    "avg_transactions_per_scid":null,"online_share":null,
+   "totals":{"uniques":91234,"accounts":40122,"transactions":null,"amount":null,"brands":3,"categories":1,
+    "online_transactions":null,"avg_amount_per_account":null,"avg_transaction_value":null,
+    "avg_transactions_per_account":null,"online_share":null,
     "first_transaction":"2026-09-01","last_transaction":"2026-09-30"},
    "blocked":null},
   "status_message":null,"reused_from":null,"project_id":null,
@@ -469,13 +469,13 @@ func TestEstimateCreateJSONKeepsTheAmountsOfAFastTransactionsAnswerNull(t *testi
 		t.Errorf("method = %q, want sketch", est.Method)
 	}
 	for _, key := range []string{"transactions", "amount", "online_transactions",
-		"avg_amount_per_scid", "avg_transaction_value", "avg_transactions_per_scid", "online_share"} {
+		"avg_amount_per_account", "avg_transaction_value", "avg_transactions_per_account", "online_share"} {
 		if v, ok := est.Totals[key]; !ok || v != nil {
 			t.Errorf("totals.%s = %v (present %v), want null", key, v, ok)
 		}
 	}
-	if scids, _ := est.Totals["scids"].(float64); scids != 40122 {
-		t.Errorf("totals.scids = %v, want 40122", est.Totals["scids"])
+	if accounts, _ := est.Totals["accounts"].(float64); accounts != 40122 {
+		t.Errorf("totals.accounts = %v, want 40122", est.Totals["accounts"])
 	}
 }
 

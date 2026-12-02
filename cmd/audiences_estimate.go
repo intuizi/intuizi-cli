@@ -206,8 +206,8 @@ POI, AffinityTransactions or CTV dataset a fast answer equals a full estimate
 run on the same data, and a full estimate run later can differ a little as new
 data arrives. Under --json, a fast answer for an AffinityTransactions dataset
 has no amounts: transactions, amount, online_transactions and the four ratios
-(avg_amount_per_scid, avg_transaction_value, avg_transactions_per_scid and
-online_share) of .data[0].estimate.totals are null, not 0.
+(avg_amount_per_account, avg_transaction_value, avg_transactions_per_account
+and online_share) of .data[0].estimate.totals are null, not 0.
 
 From flags, an AffinityTransactions estimate by --category and a CTV estimate
 by --country usually come back at once too, with or without --state. Affinity
@@ -290,9 +290,9 @@ signals and unique_eips where the dataset types produce them - lead the
 view once the estimate reads completed; until then they are absent.
 Under --json, a fast answer for an AffinityTransactions dataset has no
 amounts: transactions, amount, online_transactions and the four ratios
-(avg_amount_per_scid, avg_transaction_value, avg_transactions_per_scid and
-online_share) of .data[0].estimate.totals are null, not 0. A blocked estimate
-shows its code and reason.
+(avg_amount_per_account, avg_transaction_value, avg_transactions_per_account
+and online_share) of .data[0].estimate.totals are null, not 0. A blocked
+estimate shows its code and reason.
 
 With --wait, keep polling until the estimate reads completed, blocked or
 failed, printing each status change to stderr and the last record read to

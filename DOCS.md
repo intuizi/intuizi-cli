@@ -931,8 +931,8 @@ approximate distinct device count, with a standard error of about 1.6% when
 then `visits`, `signals` and `unique_eips` where the dataset types produce them,
 and then `as_of`, `method`, `providers` and the rest. Under `--json`, a fast
 answer for an `AffinityTransactions` dataset has no amounts: `transactions`,
-`amount`, `online_transactions` and the four ratios (`avg_amount_per_scid`,
-`avg_transaction_value`, `avg_transactions_per_scid` and `online_share`) of
+`amount`, `online_transactions` and the four ratios (`avg_amount_per_account`,
+`avg_transaction_value`, `avg_transactions_per_account` and `online_share`) of
 `.data[0].estimate.totals` are `null`, not `0`. `blocked` means the request
 cannot be answered as sent - most often dates outside the dataset's data
 coverage - and shows its code and reason as `blocked`; `failed` explains
@@ -1148,7 +1148,9 @@ Exactly one source: `--file-uri`, `--upload-reference` or `--audience-id`.
 | `--dry-run` | - | - |
 
 `--identifier-type` takes `eid`, `eid_md5`, `maid`, `ip`, `hem_plaintext`,
-`scid`, `hem_md5`, `hem_sha1` or `hem_sha256`.
+`hem_md5`, `hem_sha1` or `hem_sha256`. An organization with additional
+permissions for the dataset's own consumer identifier has one more value; your
+Account Manager provides it.
 
 A `file_uri` ending `.csv`, `.gz` or `.parquet` is read as a single file;
 anything else is read as a folder, and whitespace anywhere in it is refused.
@@ -1194,7 +1196,7 @@ with `freq_min`/`freq_max`), by distance (`distance_limit` with `distance` in
 meters) or, for a Lookalike Model audience, by score range (`score_limit` with
 `min_score`/`max_score`) instead of a device count, and Match Strictness
 (`max_devices_per_ip`, 1 to 5) and the Match Window (`match_months`, 1 to 3
-months) on an SCID file import.
+months) on a consumer identifier file import (additional permissions).
 
 ```bash
 cat > freq-capped.json <<'EOF'
