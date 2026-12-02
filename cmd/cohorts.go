@@ -75,9 +75,14 @@ var (
 	cohortFileFormats  = []string{"csv", "gzip", "parquet"}
 	previewFileFormats = []string{"csv", "gzip"}
 	identifierTypes    = []string{
-		"eid", "eid_md5", "maid", "ip", "hem_plaintext", "scid",
+		"eid", "eid_md5", "maid", "ip", "hem_plaintext",
 		"hem_md5", "hem_sha1", "hem_sha256",
 	}
+	// Accepted but never listed (help, completion, the error for an unknown
+	// value): only an organization with additional permissions for the
+	// dataset's own consumer identifier sends it, and the API refuses it from
+	// any other.
+	unlistedIdentifierTypes = []string{"scid"}
 )
 
 // Mirrors the server rule, so a bad column costs no round trip.
@@ -233,8 +238,10 @@ file has to be uploaded again for a new one once the budget has room.`,
 				if err := oneOf("file-format", fileFormat, cohortFileFormats); err != nil {
 					return err
 				}
-				if err := oneOf("identifier-type", idType, identifierTypes); err != nil {
-					return err
+				if !slices.Contains(unlistedIdentifierTypes, idType) {
+					if err := oneOf("identifier-type", idType, identifierTypes); err != nil {
+						return err
+					}
 				}
 				body["name"] = name
 				body["file_format"] = fileFormat

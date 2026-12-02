@@ -262,6 +262,35 @@ func TestCohortsCreateAcceptsTheConsumerIdentifierType(t *testing.T) {
 	}
 }
 
+// The same value is never printed: not in the error for an unknown value, and
+// not in shell completion.
+func TestCohortsCreateNeverListsTheConsumerIdentifierType(t *testing.T) {
+	const value = "scid"
+	srv, _ := stub(t, `{}`)
+
+	_, _, err := run(t, cohortsCreateCommand(), srv,
+		"--name", "Q3 customers",
+		"--file-uri", "s3://example-bucket/cohorts/q3.csv",
+		"--file-format", "csv",
+		"--identifier-type", "email",
+		"--identifier-column", "email_sha256")
+	var ue usageError
+	if !errors.As(err, &ue) {
+		t.Fatalf("err = %v, want a usageError", err)
+	}
+	if strings.Contains(err.Error(), value) {
+		t.Errorf("the error for an unknown value should not list it: %v", err)
+	}
+	if !strings.Contains(err.Error(), "hem_plaintext, hem_md5") {
+		t.Errorf("the error should list the other values in order: %v", err)
+	}
+
+	res := rootRun(t, "__complete", "cohorts", "create", "--identifier-type", "")
+	if strings.Contains(res.stdout, value) {
+		t.Errorf("completion should not offer the value:\n%s", res.stdout)
+	}
+}
+
 func TestCohortsCreateRejectsNonPositiveIDFlags(t *testing.T) {
 	srv, got := stub(t, `{}`)
 

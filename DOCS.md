@@ -1139,7 +1139,7 @@ Exactly one source: `--file-uri`, `--upload-reference` or `--audience-id`.
 | `--upload-reference` | reference from an upload with `--purpose cohort` | `uploads put`, or `uploads reserve` |
 | `--audience-id` | Completed audience | `audiences list` |
 | `--file-format` | `csv`, `gzip` or `parquet` | - |
-| `--identifier-type` | one of nine, below | - |
+| `--identifier-type` | one of eight, below | - |
 | `--identifier-column` | column name: letters, digits, `_` and `-` | `cohorts preview` |
 | `--metadata-columns` | column name, repeatable | `cohorts preview` |
 | `--ip-enrichment` | boolean: also add devices seen on the same IP addresses as the cohort's devices (Enrich by Household) | - |
