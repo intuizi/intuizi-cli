@@ -75,9 +75,14 @@ var (
 	cohortFileFormats  = []string{"csv", "gzip", "parquet"}
 	previewFileFormats = []string{"csv", "gzip"}
 	identifierTypes    = []string{
-		"eid", "eid_md5", "maid", "ip", "hem_plaintext", "scid",
+		"eid", "eid_md5", "maid", "ip", "hem_plaintext",
 		"hem_md5", "hem_sha1", "hem_sha256",
 	}
+	// Accepted but never listed (help, completion, the error for an unknown
+	// value): only an organization with additional permissions for the
+	// dataset's own consumer identifier sends it, and the API refuses it from
+	// any other.
+	unlistedIdentifierTypes = []string{"scid"}
 )
 
 // Mirrors the server rule, so a bad column costs no round trip.
@@ -154,7 +159,8 @@ visit frequency (freq_limit with freq_min and freq_max), by distance
 (distance_limit with distance) or, for a Lookalike Model audience, by score
 range (score_limit with min_score and max_score) goes through the whole body,
 and so do Match Strictness (max_devices_per_ip, 1 to 5) and the Match Window
-(match_months, 1 to 3 months) on an SCID file import:
+(match_months, 1 to 3 months) on a consumer identifier file import
+(additional permissions):
 
     intuizi cohorts create --file cohort.json
 
@@ -232,8 +238,10 @@ file has to be uploaded again for a new one once the budget has room.`,
 				if err := oneOf("file-format", fileFormat, cohortFileFormats); err != nil {
 					return err
 				}
-				if err := oneOf("identifier-type", idType, identifierTypes); err != nil {
-					return err
+				if !slices.Contains(unlistedIdentifierTypes, idType) {
+					if err := oneOf("identifier-type", idType, identifierTypes); err != nil {
+						return err
+					}
 				}
 				body["name"] = name
 				body["file_format"] = fileFormat
@@ -297,7 +305,10 @@ file has to be uploaded again for a new one once the budget has room.`,
 	flags.StringVar(&fileFormat, "file-format", "",
 		"How the file is encoded: csv, gzip or parquet")
 	flags.StringVar(&idType, "identifier-type", "",
-		"What the identifier column holds: eid, eid_md5, maid, ip, hem_plaintext, scid, hem_md5, hem_sha1 or hem_sha256")
+		"What the identifier column holds: eid, eid_md5, maid, ip,\n"+
+			"hem_plaintext, hem_md5, hem_sha1 or hem_sha256. An organization with\n"+
+			"additional permissions for the dataset's own consumer identifier has\n"+
+			"one more value; your Account Manager provides it.")
 	flags.StringVar(&idColumn, "identifier-column", "",
 		"The column the identifiers are in")
 	flags.StringArrayVar(&metadata, "metadata-columns", nil,

@@ -167,7 +167,7 @@ types, any other audience field no flag writes (project_id, POI locations,
 DMAs, the day-part frequency analysis, datastreams), an
 activation's partner and per-stream inputs, a schedule's auto-export, cohort
 limits by visit frequency, distance or Lookalike Model score range, and Match
-Strictness on an SCID cohort import.
+Strictness on a consumer identifier file import (additional permissions).
 Ready-made payloads live in [`examples/`](examples).
 
 ```bash
