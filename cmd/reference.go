@@ -101,7 +101,16 @@ const (
 	// Neither SKUs read below is paged: a search answers at most this many rows.
 	searchSkusCategory = "Case-insensitive contains match on the category name, at every level\n(at most 100 rows)"
 	searchSkusDevice   = "Case-insensitive contains match on the value (at most 500 rows, the\nmost orders first)"
+	// The bundle id is a binary column on the API's side: its match keeps case.
+	searchAudioApp    = "Case-insensitive contains match on the app name, or a contains match\non the bundle id (case kept), names that start with it first"
+	searchAudioSeries = "Case-insensitive contains match on the series name, names that start\nwith it first"
+	searchAudioDevice = "Case-insensitive contains match on the value"
 )
+
+// audioEmptyNote is what an empty audio read adds: the catalogs answer empty to
+// an account without the dataset, and before their first nightly update.
+const audioEmptyNote = "an account without the Audio dataset reads nothing, and so does any account " +
+	"before the first nightly update"
 
 // referenceGroup is one URL segment below /analyses/reference: reference <group> <item>.
 // path overrides name as that URL segment, so a group can be typed the way the
@@ -265,6 +274,25 @@ var referenceGroups = []referenceGroup{
 		},
 	},
 	{
+		name:  "audio",
+		short: "Audio formats, apps, podcast series, and device values of audio ad requests",
+		endpoints: []endpoint{
+			// Each row's value is what an Audio dataset takes: the format
+			// code, the bundle id, the series key, or the device value as
+			// stored. The text is the name.
+			{item: "feeds", short: "Audio formats an Audio dataset can name", empty: audioEmptyNote},
+			{item: "apps", short: "Apps an Audio dataset can name, most devices first", paged: true,
+				searchHelp: searchAudioApp, empty: audioEmptyNote},
+			{item: "series", short: "Podcast series an Audio dataset can name, most devices first", paged: true,
+				searchHelp: searchAudioSeries, empty: audioEmptyNote},
+			{item: "device-values", short: "Device and connection values an Audio dataset can name",
+				searchHelp: searchAudioDevice, empty: audioEmptyNote, params: []param{
+					{name: "field", kind: str, required: true, values: []string{"type", "os", "make", "connection"},
+						help: "type, os, make, or connection"},
+				}},
+		},
+	},
+	{
 		name:  "web",
 		short: "IAB categories, web domains, browsers and devices",
 		endpoints: []endpoint{
@@ -368,6 +396,7 @@ its id column instead.
     intuizi reference apps categories --search fitness
     intuizi reference connectivity networks --kind home
     intuizi reference skus brands --search dove
+    intuizi reference audio apps --search pod
     intuizi reference web domains --category-codes IAB2 --json
 
 Each read accepts --search, a case-insensitive contains match, except
@@ -380,7 +409,10 @@ matches the brand name and lists the names that start with the search first.
 Paginated reads add --page and --per-page, and return one page per call.
 
 The skus catalogs return a value, the key a SKUs dataset takes, and a text,
-the name. Send the value: the API matches a key exactly.`,
+the name. Send the value: the API matches a key exactly.
+
+The audio catalogs return a value, the key an Audio dataset takes, and a text,
+the name.`,
 }
 
 func init() {

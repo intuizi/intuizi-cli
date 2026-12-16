@@ -301,7 +301,7 @@ See [Checking what the API accepted](#checking-what-the-api-accepted).
 | `--brand-all` | a search, taking every match; POI or SKUs | `reference poi brands`, `reference skus brands` |
 | `--category` | name or id, repeatable | one catalog per type, below |
 | `--provider` | id, repeatable; not SKUs, which takes none | `reference common signal-providers --data-type <type>` |
-| `--country` | ISO-3 code, repeatable; the API requires it for every type except Cohorts, AffinityTransactions, ProfileAttributes and SKUs, and the CLI checks it before sending only on Origin and Connectivity | `reference common countries` |
+| `--country` | ISO-3 code, repeatable; the API requires it for every type except Cohorts, AffinityTransactions, ProfileAttributes, SKUs, and Audio, and the CLI checks it before sending only on Origin and Connectivity | `reference common countries` |
 | `--state` | state code, repeatable | `reference common states --countries USA` |
 | `--city` | city name, repeatable | `reference common cities --states CA` |
 | `--zipcode` | zip code, repeatable | `reference common zipcodes --cities "San Francisco"` |
@@ -314,14 +314,19 @@ See [Checking what the API accepted](#checking-what-the-api-accepted).
 | `--min-days` | 1 to 7; Connectivity only, the API's default is 3 | - |
 | `--merchant` | merchant key or name, repeatable; SKUs only | `reference skus merchants` |
 | `--match-strictness` | 1 to 5, Match Strictness; SKUs only, the API's default is 3 | - |
-| `--device-type` | device type of the purchase click, case-insensitive, repeatable; SKUs only | `reference skus device-values --field type` |
-| `--device-os` | OS of the purchase click, case-insensitive, repeatable; SKUs only | `reference skus device-values --field os` |
-| `--device-make` | device make of the purchase click, case-insensitive, repeatable; SKUs only | `reference skus device-values --field make` |
+| `--device-type` | SKUs: device type of the purchase click. Audio: device type of the audio ad request. Case-insensitive, repeatable, SKUs and Audio | `reference skus device-values --field type`, `reference audio device-values --field type` |
+| `--device-os` | SKUs: OS of the purchase click. Audio: OS of the audio ad request. Case-insensitive, repeatable, SKUs and Audio | `reference skus device-values --field os`, `reference audio device-values --field os` |
+| `--device-make` | SKUs: device make of the purchase click. Audio: device make of the audio ad request. Case-insensitive, repeatable, SKUs and Audio | `reference skus device-values --field make`, `reference audio device-values --field make` |
 | `--device-model` | device model of the purchase click, case-insensitive, repeatable; SKUs only | `reference skus device-values --field model` |
 | `--item-price-min`, `--item-price-max` | keep purchased items priced in this range, USD, 0 to 1e9; SKUs only | - |
 | `--spend-min`, `--spend-max` | keep home networks whose spend in the picked purchases is in this range, USD, 0 to 1e9; SKUs only | - |
 | `--orders-min`, `--orders-max` | keep home networks whose order count in the picked purchases is in this range, 1 to 1000000; SKUs only | - |
 | `--top-spenders` | keep the top share of home networks by spend, in percent: 50, 25, 10, 5 or 1; SKUs only | - |
+| `--audio-feed` | audio format code, repeatable: `1` (Music service), `3` (Podcast), or `5` (Web radio). Audio only | `reference audio feeds` |
+| `--app` | app bundle id or name, repeatable. Audio only | `reference audio apps --search <name>` |
+| `--series` | podcast series key or exact name, repeatable. Audio only, podcast only | `reference audio series --search <name>` |
+| `--title-contains` | text a podcast episode title contains, 2 to 40 letters, digits, and spaces. Audio only, podcast only | - |
+| `--connection-type` | connection type of the audio ad request, case-insensitive, repeatable. Audio only | `reference audio device-values --field connection` |
 | `--switch-from` `--switch-to` | `YYYY-MM`, both or neither: run the Network Switching analysis; `audiences create` only | - |
 | `--switch-network` | `home` (default) or `mobile` | - |
 | `--switch-min-days` | 2 to 5, default 3 | - |
@@ -329,7 +334,7 @@ See [Checking what the API accepted](#checking-what-the-api-accepted).
 
 `--type` is case-insensitive in and canonical out: `poi` sends `POI`. The
 flags build POI, Apps, WebDomain, CTV, AffinityTransactions, Deidentified,
-Origin, Connectivity and SKUs. Cohorts, Demographics and ProfileAttributes are refused before
+Origin, Connectivity, SKUs, and Audio. Cohorts, Demographics and ProfileAttributes are refused before
 anything is sent, exit 2, and go through `--file`: each requires a field no
 flag writes (a `cohort_id`, at least one demographic filter, or
 `profile_attributes` rows or `profile_attribute_groups`), and Demographics
@@ -593,11 +598,12 @@ The dates are the purchase dates. `--country` and `--state` are optional:
 without a country the purchases of every country are read. A SKUs dataset
 takes no signal providers, so no provider catalog is read and the body
 carries no `signal_providers`. `--provider`, `--city` and `--zipcode` are
-refused on SKUs, and `--merchant`, `--match-strictness`, the four device
-flags and the seven spend flags on any other type, before anything is sent, exit 2. So are
-`--filter`, `--no-filters`, `--frequency` and the Connectivity and switching
-flags on SKUs. Next to `--file`, every SKUs flag is refused, exit 2: the file
-carries the whole body.
+refused on SKUs, and `--merchant`, `--match-strictness`, `--device-model`
+and the seven spend flags on any other type, before anything is sent, exit 2.
+So are `--filter`, `--no-filters`, `--frequency` and the Connectivity and
+switching flags on SKUs, and `--device-type`, `--device-os` and
+`--device-make` on any type but SKUs and Audio. Next to `--file`, every SKUs
+flag is refused, exit 2: the file carries the whole body.
 
 ```bash
 intuizi audiences create --type skus \
@@ -653,6 +659,95 @@ Competitors dataset, the Competitors dataset comes first. The flags build
 none of these shapes; do not send them with `--file`. A completed SKUs
 audience reads `uniques`, `avg_uniques`, `orders`, `orders_per_unique`,
 `unique_brands` and `unique_merchants` in its `totals`.
+
+`--type audio` targets the devices that received audio ad requests in music
+services, podcasts, and web radio. Each row of the data is an audio ad request
+that carries a device id, and an audio ad request is a chance to serve an ad.
+The dataset is available on request: for an account that has it, `reference
+common dataset-types` lists `Audio`, and an account without it reads every
+audio catalog empty. The data starts on October 17, 2026, and the API refuses
+an earlier start date.
+
+Every Audio flag is optional and narrows the audio ad requests. The values of
+one flag are alternatives, and the flags narrow each other.
+
+- `--audio-feed` takes an audio format code from `reference audio feeds`: `1`
+  (Music service), `3` (Podcast), or `5` (Web radio), sent as `audio_feeds`.
+  Any other value is refused before anything is sent, exit 2.
+- `--app` names apps from `reference audio apps --search <name>`, sent as
+  `audio_apps`. A row whose bundle id is the value typed is taken at once.
+  Otherwise a single match, or the one row named with the value (ignoring
+  case), is taken when every match came back. Several matches are refused
+  with the rows listed. A bundle id is always sent as text, digits included.
+- `--series` names podcast series from `reference audio series --search
+  <name>`, sent as `audio_series`. Only a series key or an exact name
+  (ignoring case) is taken: a series whose name only contains the value is
+  refused with the rows listed.
+- `--title-contains` keeps the podcast episodes whose title contains the text,
+  2 to 40 letters, digits, and spaces, sent as typed as
+  `audio_title_contains`.
+- `--device-type`, `--device-os`, `--device-make`, and `--connection-type`
+  take the values of `reference audio device-values --field
+  type|os|make|connection`, matched ignoring case and sent as the catalog
+  holds them (`iOS`), as `audio_device_types`, `audio_device_oses`,
+  `audio_device_makes`, and `audio_connection_types`. The first three are the
+  device flags of SKUs, read here from the Audio catalog.
+
+Every key is sent once, since the API refuses a repeat, and an empty value is
+refused before anything is sent, exit 2.
+
+`--series` and `--title-contains` apply to podcast only: send them with
+`--audio-feed 3` or with no `--audio-feed`. The CLI sends what it is given,
+and the API refuses the rest. Its message is printed as it arrives, exit 1:
+
+```text
+error: Validation error. (422): datasets.0.audio_feeds: Audio: Series and Title contains apply to podcast only. Set Audio Format to Podcast or leave it empty.
+```
+
+`--country`, `--state`, and `--zipcode` (5 digits) are optional: without a
+country the audio ad requests of every country are read. `--city` is refused
+before anything is sent, exit 2, and the API refuses DMAs. Omitting
+`--provider` sends every provider of `reference common signal-providers
+--data-type Audio`. `--brand`, `--category`, `--filter`, `--no-filters`,
+`--frequency`, the Connectivity flags, the SKUs flags other than the three
+shared device flags, and the switching flags are refused on Audio, and the
+five Audio flags on every other type, before anything is sent, exit 2. Next to
+`--file`, every Audio flag is refused, exit 2: the file carries the whole
+body.
+
+```bash
+intuizi audiences create --type audio \
+  --audio-feed 3 --app com.example.podplayer \
+  --series "Example Morning Show" --title-contains garden \
+  --device-type mobile --device-os ios --device-make apple \
+  --connection-type cellular \
+  --country USA --state TX --zipcode 75001 \
+  --start-date 2026-11-01 --end-date 2026-11-30 \
+  --name "Podcast devices in Texas - November 2026" --dry-run
+```
+
+It prints the body of `examples/audience-audio.json`, which also goes through
+`--file` as it is:
+
+```bash
+intuizi audiences create --file examples/audience-audio.json
+```
+
+An account without the Audio dataset gets the API's refusal on the type,
+printed as it arrives, exit 1. From flags it usually stops earlier, at the
+provider read, with `no signal providers for dataset type "Audio"`:
+
+```text
+error: Validation error. (422): datasets.0.type: The Audio dataset type is not enabled for your account. Contact your Account Manager to enable it.
+```
+
+An Audio dataset combines, through `--file`, with one other dataset of POI,
+Competitors, Apps, WebDomain, CTV, ProfileAttributes, AffinityTransactions,
+SKUs, or Audio, with `AND`, `OR`, or `NOTIN`. With Competitors, the
+Competitors dataset comes first. An audience with an Audio dataset takes no
+`analyses`, `crossvisitation`, `crosspurchase`, `networkswitching`, or
+`refine`. An Audio audience is scheduled and activated with the same commands
+as any other: `schedules create` and `activations create`.
 
 `--brand-all` takes a search and selects every match, where `--brand` insists
 on exactly one. It reports what it selected to stderr, so an expansion is
@@ -831,7 +926,10 @@ a frequency analysis for each dataset of a two-dataset body), and
 `datastreams`. A SKUs dataset combines with one other dataset of any type
 but Cohorts, Demographics, Origin, Connectivity and Deidentified, and its
 audience takes no `analyses`, `crossvisitation`, `crosspurchase` or
-`refine`. An audience built without a frequency analysis cannot have it
+`refine`. An Audio dataset combines with one other dataset of POI,
+Competitors, Apps, WebDomain, CTV, ProfileAttributes, AffinityTransactions,
+SKUs, or Audio, and its audience takes no `analyses`, `crossvisitation`,
+`crosspurchase`, `networkswitching`, or `refine`. An audience built without a frequency analysis cannot have it
 added after the build, and `activations preview` needs it, so put it in the
 body when you plan to preview a `--file` audience. `datastreams` asks for data
 stream visualizations, which the audience draws as status `109` before it
@@ -909,7 +1007,8 @@ or spend bounds, or CTV genres, device types or languages. So does a
 
 A `SKUs` estimate is always answered by a worker. It comes back `pending`,
 and `--wait`, or `audiences estimate show <id> --wait`, follows it like any
-other worker estimate.
+other worker estimate. An `Audio` estimate is answered by a worker too: it
+comes back `pending`.
 
 Any other estimate comes back `pending` with no figures. How long that takes
 depends on the datasets. It can take minutes, for example `AND`, `OR`, `NOTIN`,
@@ -1436,7 +1535,8 @@ Most catalogs match `--search` on the label. The demographics `genders`,
 `marital-statuses` and `incomes` match the code in the `value` column instead,
 not the text label (`--search F`, not `female`, for genders, and `M`, not
 `married`, for marital statuses), `apps bundle-ids` matches the app name, and
-`poi locations` matches the name or the address.
+`poi locations` matches the name or the address. `audio apps` matches the app
+name, ignoring case, or the bundle id, case kept.
 
 - **common** - dataset-types, countries, states, cities, dmas, zipcodes,
   operators, languages, signal-providers, endpoint-partners,
@@ -1456,6 +1556,7 @@ not the text label (`--search F`, not `female`, for genders, and `M`, not
 - **deidentified** - fields
 - **connectivity** - networks
 - **skus** - merchants, brands, categories, device-values, coverage, insights
+- **audio** - feeds, apps, series, device-values
 - **cohorts** - list
 
 Several catalogs cascade: a child read takes values from the level above to
@@ -1597,6 +1698,26 @@ intuizi reference skus device-values --field os
 intuizi reference skus coverage
 intuizi reference skus insights --dimension brand --period 7 --limit 10
 intuizi reference skus insights --dimension category --merchant outdoor-shop
+```
+
+The four audio reads list the values an Audio dataset takes. Each row has a
+`value`, the key an Audio dataset takes, and a `text`, the name. Send the
+value: the API matches a key exactly. `audio feeds` lists the audio formats,
+one flat list: `1` Music service, `3` Podcast, and `5` Web radio. `audio apps`
+lists the bundle ids, and `audio series` the podcast series keys, both paged
+(100 a page by default, up to 500), the most devices first. Their `--search`
+lists the names that start with it first. `audio device-values --field
+type|os|make|connection` lists the values of one device field, as the dataset
+holds them (`iOS`), the most devices first. `--field` is required, and any
+other value is refused before anything is sent. An account without the Audio
+dataset reads every audio catalog empty, and so does any account before the
+first nightly update.
+
+```bash
+intuizi reference audio feeds
+intuizi reference audio apps --search pod --per-page 25
+intuizi reference audio series --search morning
+intuizi reference audio device-values --field os
 ```
 
 `datastreams` and `datastream-visualizations` are different catalogs.
