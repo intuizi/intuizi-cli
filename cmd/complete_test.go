@@ -28,6 +28,8 @@ func TestFlagCompletionMatchesValidation(t *testing.T) {
 		{"switch-network", []string{"audiences", "create"}, networkKinds},
 		{"match-strictness", []string{"audiences", "create"}, matchStrictnessLevels},
 		{"match-strictness", []string{"audiences", "estimate", "create"}, matchStrictnessLevels},
+		{"audio-feed", []string{"audiences", "create"}, audioFeedCodes},
+		{"audio-feed", []string{"audiences", "estimate", "create"}, audioFeedCodes},
 		{"signal", []string{"audiences", "lookalike", "create"}, sortedKeys(lookalikeSignals)},
 		{"kind", []string{"reference", "connectivity", "networks"}, networkKinds},
 	} {

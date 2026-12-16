@@ -51,7 +51,9 @@ const maxSearchPage = 500
 // skusFlags are the flags that write a SKUs dataset's own keys, refused on any
 // other type and next to --file (audienceFields takes them from here). The
 // device flags come from skusDeviceFlags, so a new one cannot be left out.
-// --brand, --brand-all and --category are shared with other types.
+// --brand, --brand-all and --category are shared with other types, and
+// --device-type, --device-os and --device-make with Audio
+// (audioSharedDeviceFlags).
 var skusFlags = func() []string {
 	flags := []string{"merchant", "match-strictness"}
 	for _, d := range skusDeviceFlags {
@@ -225,18 +227,27 @@ type skusSpec struct {
 }
 
 // skusOptions checks the SKUs flags. On any other type the SKUs-only flags are
-// refused, as --filter is outside POI; on SKUs the flags it does not read are.
-// Nothing here needs a token.
+// refused, as --filter is outside POI, and so are the device flags SKUs shares
+// with Audio on any type but those two. On SKUs the flags it does not read
+// are. Nothing here needs a token.
 func (r *audienceRequest) skusOptions(dsType string, changed func(string) bool) (skusSpec, error) {
 	if dsType != "SKUs" {
 		for _, f := range skusFlags {
-			if changed(f) {
-				msg := "--" + f + " applies to --type SKUs, not " + dsType
-				if f == "match-strictness" && (dsType == "WebDomain" || dsType == "AffinityTransactions") {
-					msg += "; a " + dsType + " max_devices_per_ip needs --file"
-				}
-				return skusSpec{}, usageErr(msg)
+			if !changed(f) {
+				continue
 			}
+			// Audio reads these three from its own catalog (audioOptions).
+			if audioSharedDeviceFlags[f] {
+				if dsType == "Audio" {
+					continue
+				}
+				return skusSpec{}, usageErr("--" + f + " applies to --type SKUs and Audio, not " + dsType)
+			}
+			msg := "--" + f + " applies to --type SKUs, not " + dsType
+			if f == "match-strictness" && (dsType == "WebDomain" || dsType == "AffinityTransactions") {
+				msg += "; a " + dsType + " max_devices_per_ip needs --file"
+			}
+			return skusSpec{}, usageErr(msg)
 		}
 		return skusSpec{}, nil
 	}

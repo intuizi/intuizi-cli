@@ -321,6 +321,7 @@ func TestAudiencesCreateBrandHintPerType(t *testing.T) {
 		"WebDomain":            "; use --category",
 		"CTV":                  "",
 		"Deidentified":         "",
+		"Audio":                "",
 	}
 	for _, typ := range datasetTypes {
 		// The file-only types are refused before --brand is looked at.
@@ -378,7 +379,7 @@ func TestAudiencesCreateRefusesTheTypesFlagsCannotBuild(t *testing.T) {
 // Completion offers only the types the flag path builds.
 func TestFlagTypesLeavesOutTheFileOnlyTypes(t *testing.T) {
 	got := strings.Join(flagTypes(), ",")
-	if want := "affinitytransactions,apps,connectivity,ctv,deidentified,origin,poi,skus,webdomain"; got != want {
+	if want := "affinitytransactions,apps,audio,connectivity,ctv,deidentified,origin,poi,skus,webdomain"; got != want {
 		t.Errorf("flagTypes() = %s, want %s", got, want)
 	}
 }

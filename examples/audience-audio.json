@@ -1,0 +1,20 @@
+{
+  "name": "Podcast devices in Texas - November 2026",
+  "datasets": [
+    {
+      "type": "Audio",
+      "start_date": "2026-11-01",
+      "end_date": "2026-11-30",
+      "signal_providers": ["0123456789abcdef0123456789abcdef"],
+      "audio_feeds": [3],
+      "audio_apps": ["com.example.podplayer"],
+      "audio_device_types": ["Mobile"],
+      "audio_device_oses": ["iOS"],
+      "audio_device_makes": ["Apple"],
+      "audio_connection_types": ["Cellular"],
+      "audio_series": ["Example Morning Show"],
+      "audio_title_contains": "garden",
+      "location": { "countries": ["USA"], "states": ["TX"], "zipcodes": ["75001"] }
+    }
+  ]
+}

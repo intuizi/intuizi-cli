@@ -257,6 +257,7 @@ var datasetTypes = map[string]string{
 	"origin":               "Origin",
 	"connectivity":         "Connectivity",
 	"skus":                 "SKUs",
+	"audio":                "Audio",
 }
 
 // fileOnlyTypes are the types no flag set can build, with what stops them.
@@ -374,6 +375,11 @@ type audienceLocation struct {
 // left out on any other type. connectivity_min_days is sent only when
 // --min-days was given (1 to 7, so 0 is never a value): without it the body
 // is the one a file that leaves the key out would send.
+//
+// The audio_ keys are an Audio dataset's own, written there only: the format
+// codes, the bundle ids and series keys the catalogs return, the device and
+// connection values as the catalog stores them, and the title text as typed.
+// An unset one is left out.
 type audienceDataset struct {
 	Type             string            `json:"type"`
 	StartDate        string            `json:"start_date"`
@@ -405,6 +411,14 @@ type audienceDataset struct {
 	OrdersMin                *int      `json:"orders_min,omitempty"`
 	OrdersMax                *int      `json:"orders_max,omitempty"`
 	SpendTopPercent          *int      `json:"spend_top_percent,omitempty"`
+	AudioFeeds               []int     `json:"audio_feeds,omitempty"`
+	AudioApps                []string  `json:"audio_apps,omitempty"`
+	AudioDeviceTypes         []string  `json:"audio_device_types,omitempty"`
+	AudioDeviceOSes          []string  `json:"audio_device_oses,omitempty"`
+	AudioDeviceMakes         []string  `json:"audio_device_makes,omitempty"`
+	AudioConnectionTypes     []string  `json:"audio_connection_types,omitempty"`
+	AudioSeries              []string  `json:"audio_series,omitempty"`
+	AudioTitleContains       string    `json:"audio_title_contains,omitempty"`
 }
 
 // audienceBody is the single-dataset payload; two datasets go through --file.

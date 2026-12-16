@@ -235,6 +235,10 @@ skus device-values --field os
 skus coverage
 skus insights --dimension total
 skus insights --dimension brand --limit 5
+audio feeds
+audio apps --per-page 5
+audio series --per-page 5
+audio device-values --field os
 cohorts list
 CATS
 
@@ -311,6 +315,20 @@ if [ -n "$SKUBRAND" ]; then
 fi
 step 2 "audiences create --type skus --device-os \"\" is refused" I audiences create --type skus --brand dove --device-os "" --start-date "$START" --end-date "$END" --name "cli-live-skus $STAMP" --dry-run
 step 2 "audiences create --type skus --provider is refused" I audiences create --type skus --brand dove --provider x --start-date "$START" --end-date "$END" --name "cli-live-skus $STAMP" --dry-run
+
+# Audio: a --dry-run only, and only where this account has the dataset and an
+# Audio signal provider (an admin adds the provider by hand). Without them the
+# catalogs read empty and the provider read fails.
+step 0 "reference audio apps --per-page 1 --quiet" I reference audio apps --per-page 1 --quiet
+AUDAPP=$(first)
+step any "reference common signal-providers --data-type Audio --quiet" I reference common signal-providers --data-type Audio --quiet
+AUDPROV=$(first)
+if [ -n "$AUDAPP" ] && [ -n "$AUDPROV" ]; then
+  step 0 "audiences create --type audio --dry-run" I audiences create --type audio --app "$AUDAPP" --audio-feed 3 --country USA --start-date "$START" --end-date "$END" --name "cli-live-audio $STAMP" --dry-run
+  step 0 "audiences estimate create --type audio --dry-run" I audiences estimate create --type audio --audio-feed 3 --country USA --start-date "$START" --end-date "$END" --name "cli-live-audio $STAMP" --dry-run
+fi
+step 2 "audiences create --type audio --city is refused" I audiences create --type audio --city Austin --start-date "$START" --end-date "$END" --name "cli-live-audio $STAMP" --dry-run
+step 2 "audiences create --type audio --audio-feed 2 is refused" I audiences create --type audio --audio-feed 2 --start-date "$START" --end-date "$END" --name "cli-live-audio $STAMP" --dry-run
 
 step 0 "cohorts create --audience-id" I cohorts create --audience-id "$AUD" --device-limit 100 --quiet
 COH=$(first); [ -n "$COH" ] && COHORTS+=("$COH")

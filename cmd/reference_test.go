@@ -43,6 +43,10 @@ var wantPaths = []string{
 	"/analyses/reference/apps/os",
 	"/analyses/reference/apps/tags",
 	"/analyses/reference/apps/taxonomies",
+	"/analyses/reference/audio/apps",
+	"/analyses/reference/audio/device-values",
+	"/analyses/reference/audio/feeds",
+	"/analyses/reference/audio/series",
 	"/analyses/reference/cohorts/get-cohorts",
 	"/analyses/reference/connectivity/networks",
 	"/analyses/reference/common/cities",
@@ -126,8 +130,8 @@ func TestReferenceCoversEveryDocumentedPath(t *testing.T) {
 	for extra := range built {
 		t.Errorf("command builds %s, which is not in wantPaths", extra)
 	}
-	if len(wantPaths) != 68 {
-		t.Errorf("wantPaths has %d entries, want 68", len(wantPaths))
+	if len(wantPaths) != 72 {
+		t.Errorf("wantPaths has %d entries, want 72", len(wantPaths))
 	}
 }
 
@@ -206,6 +210,7 @@ func TestReferenceRequiredParams(t *testing.T) {
 		"common/pricing-models":   {"partner_id"},
 		"common/datastreams":      {"partner_id"},
 		"skus/device-values":      {"field"},
+		"audio/device-values":     {"field"},
 		"skus/insights":           {"dimension"},
 	}
 

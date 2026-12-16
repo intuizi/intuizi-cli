@@ -80,8 +80,8 @@ an exact name picks its row too: IAB1 resolves to IAB1, not to a list of IAB1
 to IAB19. Every selector repeats for more than one value.
 
 Most types also need --country: the API rejects a dataset without one on
-every type except Cohorts, AffinityTransactions, ProfileAttributes and SKUs.
-The CLI checks for it before sending only on Origin and Connectivity.
+every type except Cohorts, AffinityTransactions, ProfileAttributes, SKUs, and
+Audio. The CLI checks for it before sending only on Origin and Connectivity.
 
 --type origin targets devices by their home location rather than the places
 they visited, so its only filters are geographic. --country is required, and
@@ -167,6 +167,37 @@ Connectivity or Deidentified dataset, and an audience with a SKUs dataset
 takes no additional analyses (analyses, crossvisitation, crosspurchase) and
 no refine. With a Competitors dataset, the Competitors dataset comes first.
 The flags build none of these; do not send them with --file.
+
+--type audio targets the devices that received audio ad requests in music
+services, podcasts, and web radio. An audio ad request is a chance to serve an
+ad. The dataset is available on request, and its data starts on October 17,
+2026. --audio-feed takes an audio format code from 'intuizi reference audio
+feeds': 1 (Music service), 3 (Podcast), or 5 (Web radio). --app takes a bundle
+id or an app name from 'intuizi reference audio apps --search <name>', and
+--series a podcast series from 'intuizi reference audio series --search
+<name>', its value or its exact name. Each is looked up and sent as the key the
+catalog returns, each once. --device-type, --device-os, --device-make, and
+--connection-type take the values of 'intuizi reference audio device-values
+--field type|os|make|connection', matched ignoring case and sent as the
+catalog holds them. --series and --title-contains (2 to 40 letters, digits,
+and spaces) apply to podcast only: use them with --audio-feed 3 or with no
+--audio-feed. The API refuses the rest, and the CLI prints its message.
+--country, --state, and --zipcode (5 digits) are optional, and --city is
+refused before anything is sent:
+
+    intuizi audiences create --type audio \
+      --audio-feed 3 --app com.example.podplayer \
+      --series "Example Morning Show" --title-contains garden \
+      --device-type mobile --device-os ios --device-make apple \
+      --connection-type cellular \
+      --country USA --state TX --zipcode 75001 \
+      --start-date 2026-11-01 --end-date 2026-11-30 \
+      --name "Podcast devices in Texas - November 2026"
+
+An Audio dataset combines through --file with one other dataset of POI,
+Competitors (which comes first), Apps, WebDomain, CTV, ProfileAttributes,
+AffinityTransactions, SKUs, or Audio, and an audience with an Audio dataset
+takes no additional analyses, no networkswitching, and no refine.
 
 Omitting --provider includes every signal provider for the dataset type, which
 is almost always what you want. The CLI reads that catalog first, and a
@@ -300,6 +331,14 @@ type audienceRequest struct {
 	// SKUs spend filters, the raw text of each flag, parsed by skusOptions.
 	spend map[string]*string
 
+	// Audio: valid with --type Audio only. --device-type, --device-os and
+	// --device-make, in devices above, serve Audio too.
+	audioFeeds    []string
+	apps          []string
+	series        []string
+	connections   []string
+	titleContains string
+
 	// Network Switching: registered on 'audiences create' only.
 	switchFrom    string
 	switchTo      string
@@ -316,7 +355,7 @@ func (r *audienceRequest) register(cmd *cobra.Command) {
 		"Print the body the flags produce; creates nothing (names still resolve)")
 	f.StringVar(&r.dsType, "type", "",
 		"Dataset type, case-insensitive: poi, apps, webdomain, ctv,\n"+
-			"affinitytransactions, deidentified, origin, connectivity or skus\n"+
+			"affinitytransactions, deidentified, origin, connectivity, skus, or audio\n"+
 			"(cohorts, demographics and profileattributes need --file)")
 	f.StringVar(&r.name, "name", "", "Name for the audience")
 	completeValues(cmd, "type", flagTypes())
@@ -378,8 +417,14 @@ func (r *audienceRequest) register(cmd *cobra.Command) {
 	for _, d := range skusDeviceFlags {
 		values := []string{}
 		r.devices[d.flag] = &values
-		f.StringArrayVar(&values, d.flag, nil, "SKUs only: the "+d.help+" of the purchase click, from\n"+
-			"'reference skus device-values --field "+d.field+"' (case-insensitive; repeatable)")
+		help := "SKUs only: the " + d.help + " of the purchase click, from\n" +
+			"'reference skus device-values --field " + d.field + "' (case-insensitive; repeatable)"
+		if audioSharedDeviceFlags[d.flag] {
+			help = "SKUs: the " + d.help + " of the purchase click, from 'reference skus\n" +
+				"device-values --field " + d.field + "'. Audio: the " + d.help + " of the audio ad request,\n" +
+				"from 'reference audio device-values --field " + d.field + "' (case-insensitive, repeatable)"
+		}
+		f.StringArrayVar(&values, d.flag, nil, help)
 	}
 	r.spend = map[string]*string{}
 	for _, sf := range skusSpendFlags {
@@ -404,6 +449,21 @@ func (r *audienceRequest) register(cmd *cobra.Command) {
 		"SKUs only: keep the top share of home networks by spend, in percent:\n"+
 			"50, 25, 10, 5 or 1 (ties kept)")
 	completeValues(cmd, "top-spenders", topSpenderShares)
+	f.StringArrayVar(&r.audioFeeds, "audio-feed", nil,
+		"Audio only: an audio format code, 1 (Music service), 3 (Podcast),\n"+
+			"or 5 (Web radio), from 'reference audio feeds' (repeatable)")
+	completeValues(cmd, "audio-feed", audioFeedCodes)
+	f.StringArrayVar(&r.apps, "app", nil,
+		"Audio only: an app bundle id or name from 'reference audio apps'\n(repeatable)")
+	f.StringArrayVar(&r.series, "series", nil,
+		"Audio only: a podcast series from 'reference audio series', its value\n"+
+			"or its exact name (repeatable, podcast only)")
+	f.StringVar(&r.titleContains, "title-contains", "",
+		"Audio only: keep podcast episodes whose title contains this text,\n"+
+			"2 to 40 letters, digits, and spaces (podcast only)")
+	f.StringArrayVar(&r.connections, "connection-type", nil,
+		"Audio only: a connection type from 'reference audio device-values\n"+
+			"--field connection' (case-insensitive, repeatable)")
 	// No MarkFlagsOneRequired("file", "type"): cobra checks flag groups after
 	// PersistentPreRunE, so its error exits 1. missingFlags covers --type.
 }
@@ -576,6 +636,10 @@ func (r *audienceRequest) build(cmd *cobra.Command) (audienceBody, error) {
 	if err != nil {
 		return audienceBody{}, err
 	}
+	audio, err := r.audioOptions(dsType, flags.Changed)
+	if err != nil {
+		return audienceBody{}, err
+	}
 	// The API requires a country on Origin, and its geography is the
 	// whole filter; a body without one is a 422.
 	if dsType == "Origin" && len(r.countries) == 0 {
@@ -601,6 +665,12 @@ func (r *audienceRequest) build(cmd *cobra.Command) (audienceBody, error) {
 			return audienceBody{}, err
 		}
 		if ds.ConnectivityNetworks, err = checkNetworks(conn.networks, catalog, conn.kind); err != nil {
+			return audienceBody{}, err
+		}
+	}
+
+	if dsType == "Audio" {
+		if err := r.resolveAudio(ctx, c, &ds, audio); err != nil {
 			return audienceBody{}, err
 		}
 	}
@@ -760,14 +830,15 @@ func brandHint(dsType string) string {
 }
 
 // audienceFields are the body-building flags, for --file to reject. The SKUs
-// flags come from skusFlags, so a new SKUs flag is refused next to --file too.
-var audienceFields = append([]string{
+// flags come from skusFlags and the Audio ones from audioFlags, so a new flag
+// of either is refused next to --file too.
+var audienceFields = append(append([]string{
 	"type", "name", "start-date", "end-date",
 	"brand", "brand-all", "category",
 	"provider", "country", "state", "city", "zipcode", "filter", "no-filters", "frequency",
 	"network-kind", "network", "technology", "min-days",
 	"switch-from", "switch-to", "switch-network", "switch-min-days",
-}, skusFlags...)
+}, skusFlags...), audioFlags...)
 
 // audienceRequired is the minimum for a single dataset.
 var audienceRequired = []string{"type", "name", "start-date", "end-date"}
